@@ -1014,6 +1014,28 @@ body.m:not(.native) .phone-wrap{left:56px;right:56px}
 .m-seg{height:40px!important}
 .m-seg button{height:34px!important}
 #mCurUp{min-width:40px;min-height:40px}
+
+/* ---- режим «на весь экран»: экран торгов растягивается по ширине окна, высота подгоняется ---- */
+.screen.is-wide :is(.photo,.lotline,.desc,.bidrow,.a-info){width:calc(var(--sw) - 549px)}
+.screen.is-wide .right{left:calc(var(--sw) - 253px)}
+.screen.is-wide :is(.strip,.a-limits){width:calc(var(--sw) - 269px)}
+.screen.is-wide .strip-track::after{width:calc(var(--sw) - 539px)}
+.screen.is-wide .lb-chat{left:calc(var(--sw) - 295px)}
+.screen.is-wide.side-hidden :is(.photo,.lotline,.desc,.bidrow,.a-info){width:calc(var(--sw) - 317px)}
+.screen.is-wide.side-hidden.strip-hidden :is(.photo,.lotline,.desc,.bidrow,.a-info){width:calc(var(--sw) - 309px)}
+.screen.is-wide.side-hidden .strip{width:var(--sw)}
+.screen.is-wide.side-hidden .strip-track::after{width:calc(var(--sw) - 246px)}
+.screen.is-wide.room-am :is(.photo,.lotline,.a-info,.desc){width:calc(var(--sw) - 835px)}
+.screen.is-wide.side-hidden.room-am :is(.photo,.lotline,.a-info,.desc){width:calc(var(--sw) - 603px)}
+.screen.is-wide.side-hidden.strip-hidden.room-am :is(.photo,.lotline,.a-info,.desc){width:calc(var(--sw) - 595px)}
+.screen.is-wide.photo-zoom .photo{width:calc(var(--sw) - 101px)!important}
+.screen.wide-anim{transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.screen.wide-anim{transition:none}}
+.acc-wide button svg{width:14px;height:14px}
+.acc-theme.acc-wide{grid-template-columns:1fr 1.35fr}
+
+/* панель прототипа справа — поверх экрана торгов, место под неё не резервируется */
+.stage-wrap,body.ctrl-min .stage-wrap{right:0!important}
 </style>
 </head>
 <body>
@@ -1350,8 +1372,8 @@ const THEMES=[["light","Светлая","sun"],["dark","Тёмная","moon"],["
 function curList(){return CURS.map(([c])=>`<button type="button" class="dd-item" role="option" aria-selected="${c===CUR.code}" data-cur="${c}"><span class="dd-item-main"><span>${c}</span></span>${c===CUR.code?CHK:'<i class="dd-sp"></i>'}</button>`).join("")}
 function langList(){return LANGS.map(([k,l,n])=>`<button type="button" class="dd-item" role="option" aria-selected="${k===LANG}" data-lang="${k}"><span class="dd-item-main"><span class="dd-flag-name">${FLAG[k]}${n}</span><small>${l}</small></span>${k===LANG?CHK:'<i class="dd-sp"></i>'}</button>`).join("")}
 function themeSeg(){return `<div class="acc-theme" role="radiogroup" aria-label="Тема оформления">${THEMES.map(([k,l,ic])=>`<button type="button" role="radio" aria-checked="${THEME===k}" class="${THEME===k?"is-active":""}" data-theme-pick="${k}">${IC[ic]}${l}</button>`).join("")}</div>`}
-function accHTML(){const a=ACC();return `<div class="acc-head"><span class="lm-av" aria-hidden="true">${IC.user}</span><div><strong>Jean Reno</strong><span>${a.who} · Personal Account</span></div></div><div class="acc-label">Тема оформления</div>${themeSeg()}<div class="acc-sep"></div>${a.links.map(([t,h],i)=>`<a class="acc-item" role="menuitem" href="${h}">${i?IC.file:IC.home}${t}</a>`).join("")}<button type="button" class="acc-item" role="menuitem" data-flash="Профиль — экран вне прототипа">${IC.user}Профиль</button><button type="button" class="acc-item" role="menuitem" data-flash="Выход — в прототипе отключён">${IC.out}Выйти</button>`}
-function menuPos(menu,btn){const sc=document.getElementById("screen");const k=sc.getBoundingClientRect().width/1440;const r=btn.getBoundingClientRect(),b=sc.getBoundingClientRect();menu.style.top=((r.bottom-b.top)/k+6)+"px";menu.style.right=((b.right-r.right)/k)+"px";menu.style.left="auto"}
+function accHTML(){const a=ACC();return `<div class="acc-head"><span class="lm-av" aria-hidden="true">${IC.user}</span><div><strong>Jean Reno</strong><span>${a.who} · Personal Account</span></div></div><div class="acc-label">Тема оформления</div>${themeSeg()}${document.body.classList.contains("m")?"":`<div class="acc-label">Ширина страницы</div><div class="acc-theme acc-wide" role="radiogroup" aria-label="Ширина страницы"><button type="button" role="radio" aria-checked="${!WIDE}" class="${!WIDE?"is-active":""}" data-wide-pick="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7M20 10h-6V4M3 21l7-7M4 14h6v6"/></svg>Обычная</button><button type="button" role="radio" aria-checked="${WIDE}" class="${WIDE?"is-active":""}" data-wide-pick="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>На весь экран</button></div>`}<div class="acc-sep"></div>${a.links.map(([t,h],i)=>`<a class="acc-item" role="menuitem" href="${h}">${i?IC.file:IC.home}${t}</a>`).join("")}<button type="button" class="acc-item" role="menuitem" data-flash="Профиль — экран вне прототипа">${IC.user}Профиль</button><button type="button" class="acc-item" role="menuitem" data-flash="Выход — в прототипе отключён">${IC.out}Выйти</button>`}
+function menuPos(menu,btn){const sc=document.getElementById("screen");const k=sc.getBoundingClientRect().width/(document.getElementById("screen").offsetWidth||1440);const r=btn.getBoundingClientRect(),b=sc.getBoundingClientRect();menu.style.top=((r.bottom-b.top)/k+6)+"px";menu.style.right=((b.right-r.right)/k)+"px";menu.style.left="auto"}
 function openMenu(kind,btn){let m=document.getElementById("lbMenu");const sc=document.getElementById("screen");if(!m){sc.insertAdjacentHTML("beforeend",'<div class="lb-menu" id="lbMenu" role="menu"></div>');m=document.getElementById("lbMenu")}
   document.querySelectorAll("#curBtn,#langBtn,#accBtn").forEach(b=>b.setAttribute("aria-expanded","false"));
   if(!kind||m.dataset.kind===kind&&m.classList.contains("on")){m.classList.remove("on");m.dataset.kind="";return}
@@ -1369,7 +1391,7 @@ function renderNote(edit){const pop=document.getElementById("notePop"),no=lots[l
 function openNotes(btn){let pop=document.getElementById("notePop");const sc=document.getElementById("screen");if(!pop){sc.insertAdjacentHTML("beforeend",'<div class="lb-note" id="notePop" role="dialog" aria-label="Notes on Lot"></div>');pop=document.getElementById("notePop")}
   if(pop.classList.contains("on")){pop.classList.remove("on");return}
   const no=lots[lotIdx].no;renderNote(!NOTES[no]);
-  const k=sc.getBoundingClientRect().width/1440,r=btn.getBoundingClientRect(),b=sc.getBoundingClientRect();pop.style.left=((r.left-b.left)/k)+"px";pop.style.top=((r.bottom-b.top)/k+6)+"px";requestAnimationFrame(()=>pop.classList.add("on"))}
+  const k=sc.getBoundingClientRect().width/(document.getElementById("screen").offsetWidth||1440),r=btn.getBoundingClientRect(),b=sc.getBoundingClientRect();pop.style.left=((r.left-b.left)/k)+"px";pop.style.top=((r.bottom-b.top)/k+6)+"px";requestAnimationFrame(()=>pop.classList.add("on"))}
 function saveNote(v){const no=lots[lotIdx].no;if(v&&v.trim())NOTES[no]=v.trim();else delete NOTES[no];noteDot();snack(v&&v.trim()?`Заметка к лоту ${no} сохранена`:`Заметка к лоту ${no} удалена`)}
 /* мобильная шторка внутри телефона */
 function mSheet(kind){const ph=document.querySelector(".phone");if(!ph)return;let w=document.getElementById("mSheet");
@@ -1389,7 +1411,7 @@ function mSheet(kind){const ph=document.querySelector(".phone");if(!ph)return;le
 const DCHV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></svg>';
 document.addEventListener("click",e=>{const t=e.target;const mob=document.body.classList.contains("m");
   const hb=t.closest("#curBtn,#langBtn,#accBtn");if(hb){e.preventDefault();openMenu(hb.id==="curBtn"?"cur":hb.id==="langBtn"?"lang":"acc",hb);return}
-  const tp=t.closest("[data-theme-pick]");if(tp){THEME=tp.dataset.themePick;lss("lb-theme",THEME);document.querySelectorAll("[data-theme-pick]").forEach(b=>{const on=b.dataset.themePick===THEME;b.classList.toggle("is-active",on);b.setAttribute("aria-checked",String(on))});snack("Тема сохранена — применится в личном кабинете");return}
+  const wp=t.closest("[data-wide-pick]");if(wp){setWideMode(wp.dataset.widePick==="1");return}   const tp=t.closest("[data-theme-pick]");if(tp){THEME=tp.dataset.themePick;lss("lb-theme",THEME);document.querySelectorAll("[data-theme-pick]").forEach(b=>{const on=b.dataset.themePick===THEME;b.classList.toggle("is-active",on);b.setAttribute("aria-checked",String(on))});snack("Тема сохранена — применится в личном кабинете");return}
   const fl=t.closest("[data-flash]");if(fl){snack(fl.dataset.flash);openMenu(null);if(mob)mSheet(null);return}
   const ms=t.closest("[data-msec]");if(ms){const sec=ms.dataset.msec;const el=document.getElementById("msec-"+sec);const op=el.hidden;document.querySelectorAll(".mnav-sub").forEach(x=>x.hidden=true);document.querySelectorAll("[data-msec]").forEach(x=>x.setAttribute("aria-expanded","false"));el.hidden=!op;ms.setAttribute("aria-expanded",String(op));return}
   const c=t.closest("[data-cur]");if(c){setCur(c.dataset.cur);if(mob)mSheet("menu");else openMenu(null);return}
@@ -1450,10 +1472,10 @@ function zoomPhoto(on){const sc=document.getElementById("screen");if(!sc)return;
   Z.s=1;Z.x=0;Z.y=0;zApply(true);setTimeout(()=>{const im=zImg();if(im&&Z.s===1)im.style.transition=""},200);setState("photo-zoom",on)}
 function zClamp(w,h){Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(h-h*Z.s,Z.y))}
 document.addEventListener("wheel",e=>{const sc=document.getElementById("screen");if(!sc||!sc.classList.contains("photo-zoom"))return;const ph=e.target.closest&&e.target.closest(".photo");if(!ph)return;e.preventDefault();
-  const k=sc.getBoundingClientRect().width/1440,r=ph.getBoundingClientRect();const cx=(e.clientX-r.left)/k,cy=(e.clientY-r.top)/k,w=r.width/k,h=r.height/k;
+  const k=sc.getBoundingClientRect().width/(document.getElementById("screen").offsetWidth||1440),r=ph.getBoundingClientRect();const cx=(e.clientX-r.left)/k,cy=(e.clientY-r.top)/k,w=r.width/k,h=r.height/k;
   const s2=Math.min(5,Math.max(1,Z.s*Math.pow(1.0015,-e.deltaY)));Z.x=cx-(cx-Z.x)*(s2/Z.s);Z.y=cy-(cy-Z.y)*(s2/Z.s);Z.s=s2;if(Z.s<=1.001){Z.s=1;Z.x=0;Z.y=0}zClamp(w,h);zApply(false)},{passive:false});
 document.addEventListener("pointerdown",e=>{Z.moved=false;const sc=document.getElementById("screen");if(!sc||!sc.classList.contains("photo-zoom")||Z.s<=1)return;const ph=e.target.closest&&e.target.closest(".photo");if(!ph||e.target.closest(".zoom"))return;Z.drag={x:e.clientX,y:e.clientY,ox:Z.x,oy:Z.y};Z.moved=false;ph.classList.add("is-panning")});
-document.addEventListener("pointermove",e=>{if(!Z.drag)return;const sc=document.getElementById("screen");const k=sc.getBoundingClientRect().width/1440;const dx=(e.clientX-Z.drag.x)/k,dy=(e.clientY-Z.drag.y)/k;if(Math.abs(dx)+Math.abs(dy)>3)Z.moved=true;Z.x=Z.drag.ox+dx;Z.y=Z.drag.oy+dy;const ph=document.querySelector(".photo");zClamp(ph.offsetWidth,ph.offsetHeight);zApply(false)});
+document.addEventListener("pointermove",e=>{if(!Z.drag)return;const sc=document.getElementById("screen");const k=sc.getBoundingClientRect().width/(document.getElementById("screen").offsetWidth||1440);const dx=(e.clientX-Z.drag.x)/k,dy=(e.clientY-Z.drag.y)/k;if(Math.abs(dx)+Math.abs(dy)>3)Z.moved=true;Z.x=Z.drag.ox+dx;Z.y=Z.drag.oy+dy;const ph=document.querySelector(".photo");zClamp(ph.offsetWidth,ph.offsetHeight);zApply(false)});
 document.addEventListener("pointerup",()=>{if(!Z.drag)return;Z.drag=null;const ph=document.querySelector(".photo");if(ph)ph.classList.remove("is-panning")});
 function bindScreen(){const A=ROLE==="a";$("bidBtn").onclick=()=>mode==="live"&&!busy&&bid(current+step(current),!A,A?"Room":undefined);$("cutBtn").onclick=()=>mode==="live"&&!busy&&bid(current+step(current)/2,!A,A?"Room":undefined)}
 $("evWon").onclick=()=>{if(mode!=="live")setMode("live");if(!busy){leaderMe=true;myBid=true;setPrices();hammer("won")}};
@@ -1620,7 +1642,7 @@ function amRefresh(){const r=document.getElementById("ampRows");if(!r)return;r.i
 function amPlace(){const sc=document.getElementById("screen"),p=document.getElementById("amPanel");
   /* закреплённый пульт сужает фото и описание; закрыт или откреплён — блоки занимают всё место */
   if(sc)sc.classList.toggle("room-am",!!p&&AM_ON&&!AMF);if(!p)return;
-  const k=sc?sc.getBoundingClientRect().width/1440:1;
+  const k=sc?sc.getBoundingClientRect().width/(document.getElementById("screen").offsetWidth||1440):1;
   if(AMF){if(p.parentElement!==document.body)document.body.appendChild(p);p.classList.add("is-float");
     const w=p.offsetWidth*k,h=p.offsetHeight*k;AMF.x=Math.min(innerWidth-w-4,Math.max(4,AMF.x));AMF.y=Math.min(innerHeight-h-4,Math.max(4,AMF.y));
     Object.assign(p.style,{position:"fixed",left:AMF.x+"px",top:AMF.y+"px",right:"auto",transform:`scale(${k})`,transformOrigin:"0 0"})}
@@ -1685,7 +1707,10 @@ function adapt(){const w=innerWidth;const native=w<600;document.body.classList.t
   if(VIEW==="m"&&AUTO_M&&w>=768){AUTO_M=false;mount("d");return true}
   const sc=document.getElementById("screen");if(VIEW==="d"&&sc){if(w<1200&&!sc.classList.contains("side-hidden")){sc.classList.add("side-hidden");AUTO_SIDE=true}else if(w>=1200&&AUTO_SIDE){sc.classList.remove("side-hidden");AUTO_SIDE=false}}
   return false}
-function fit(){const cw=VIEW==="d"?212:56;/* на десктопе место под панель прототипа зарезервировано всегда — открытая панель ничего не перекрывает и не двигает экран *//* панель режимов лежит поверх и не меняет масштаб экрана торгов */const W=innerWidth-cw-24,H=innerHeight-24;const sc=$("screen");if(VIEW==="m"&&document.body.classList.contains("native")){sc.style.transform="none";return}if(VIEW==="m"){const k=Math.min(1,H/sc.offsetHeight,W/sc.offsetWidth);sc.style.transform=`translate(-50%,-50%) scale(${k})`;return}const s=Math.min(W/1440,H/1024);sc.style.transform=`translate(-50%,-50%) scale(${s})`}
+let WIDE=(()=>{try{return localStorage.getItem("lb-wide")==="1"}catch(e){return false}})();
+function setWideMode(v){WIDE=!!v;try{localStorage.setItem("lb-wide",WIDE?"1":"0")}catch(e){}const sc=document.getElementById("screen");if(sc){sc.classList.add("wide-anim");setTimeout(()=>sc.classList.remove("wide-anim"),500)}fit();document.querySelectorAll("[data-wide-pick]").forEach(b=>{const on=(b.dataset.widePick==="1")===WIDE;b.classList.toggle("is-active",on);b.setAttribute("aria-checked",String(on))})}
+addEventListener("storage",e=>{if(e.key==="lb-wide"){WIDE=e.newValue==="1";fit()}});
+function fit(){/* панель прототипа лежит поверх: экран торгов всегда по центру окна и ничем не сдвигается */const cw=0;/* на десктопе место под панель прототипа зарезервировано всегда — открытая панель ничего не перекрывает и не двигает экран *//* панель режимов лежит поверх и не меняет масштаб экрана торгов */const W=innerWidth-cw-24,H=innerHeight-24;const sc=$("screen");if(VIEW==="m"&&document.body.classList.contains("native")){sc.style.transform="none";return}if(VIEW==="m"){const k=Math.min(1,H/sc.offsetHeight,W/sc.offsetWidth);sc.style.transform=`translate(-50%,-50%) scale(${k})`;return}/* «на весь экран»: масштаб по высоте, ширина экрана торгов растягивается до краёв окна */if(WIDE){const s=H/1024,sw=Math.max(1440,Math.round(W/s));sc.classList.add("is-wide");sc.style.width=sw+"px";sc.style.setProperty("--sw",sw+"px");sc.style.transform=`translate(-50%,-50%) scale(${s})`;return}sc.classList.remove("is-wide");sc.style.width="";sc.style.removeProperty("--sw");const s=Math.min(W/1440,H/1024);sc.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener("resize",()=>{if(!adapt())fit()});
 function mount(v){
   VIEW=v;document.body.classList.toggle("m",v==="m");
